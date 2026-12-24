@@ -1,0 +1,373 @@
+<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-t="title">AI Data Hub｜受注データ連携</title>
+<style>
+:root{--navy:#14264a;--teal:#1763e6;--pale:#eef4ff;--line:#dde5f4;--warn:#fff6dc}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:var(--navy);font:14px "Yu Gothic UI","Meiryo","Noto Sans CJK JP",sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:14px}
+header b{font-size:20px}header span{opacity:.75}header nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:none;border:0;color:#fff;padding:8px 14px;border-radius:6px;cursor:pointer}nav button.on{background:var(--teal)}
+main{padding:18px 24px;max-width:1800px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 1px 3px #132b4a12}
+.flow{display:grid;grid-template-columns:1fr 40px 1.2fr 40px 1fr;align-items:center;text-align:center;margin-bottom:14px}
+.flow .card{padding:10px}.flow .hub{background:var(--teal);color:#fff;border-color:var(--teal)}.flow i{font-style:normal;color:var(--teal);font-size:22px}
+.flow small{display:block;opacity:.75}
+#drop{display:flex;align-items:center;gap:16px;border:2px dashed var(--teal);background:var(--pale);cursor:pointer;margin-bottom:14px}
+#drop.over{background:#d9eef0}#msg{font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stats b{display:block;font-size:30px;color:var(--teal)}.stats .w b{color:#b7791f}
+.wrap{display:grid;grid-template-columns:minmax(300px,34%) 1fr;gap:14px;align-items:start}
+h2{font-size:15px;margin:0 0 10px}#src{max-height:65vh;overflow:auto;white-space:pre-wrap;color:#334}#src img{width:100%;border:1px solid var(--line)}
+.scroll{overflow:auto;max-height:60vh}table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:normal;padding:8px 5px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:6px 4px;font-size:13px}tr.warn{background:var(--warn)}tr.done{background:#e3f4ec}
+input,select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:4px;background:#fff;color:var(--navy)}
+input[type=number]{width:60px}input[type=date]{width:128px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal)}
+.tag{display:inline-block;background:#f6d98a;border-radius:10px;padding:1px 8px;margin:1px;font-size:12px;white-space:nowrap}
+.bar{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.act{font-weight:normal}button.act{font:inherit;padding:9px 18px;border-radius:7px;border:1px solid var(--teal);background:#fff;color:var(--teal);cursor:pointer}
+button.primary{background:var(--teal);color:#fff}button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}@media(max-width:1000px){.wrap{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+#file{position:absolute;opacity:0;width:1px}#drop .act{border:1px solid var(--teal);border-radius:7px;padding:8px 16px;background:#fff;color:var(--teal)}
+body{display:flex;background:#f2f5fc;min-height:100vh}
+aside{width:220px;flex:none;background:linear-gradient(#0a2560,#061a45);color:#fff;padding:22px 12px;position:sticky;top:0;height:100vh}
+aside b{display:block;font-size:22px;padding:0 10px}aside>span{display:block;font-size:12px;opacity:.7;padding:4px 10px 20px}
+aside nav button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;padding:12px 14px;margin-bottom:5px}
+main{flex:1;min-width:0;margin:0;max-width:none}.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}.top h1{margin:0;font-size:23px}
+.steps{display:flex;gap:8px;margin-bottom:12px;list-style:none;flex-wrap:wrap}.steps li{flex:1;display:flex;align-items:center;gap:8px;color:#8592ad;white-space:nowrap}
+.steps i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#c3cbdc;color:#fff;display:grid;place-items:center}
+.steps li.done{color:var(--navy)}.steps li.done i{background:#17a05a}.steps li.now{color:var(--navy);font-weight:bold}.steps li.now i{background:var(--teal)}
+.order{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}.sum{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;color:#66748f}.sum b{color:var(--navy)}
+th{background:#edf2fc;color:var(--navy);font-weight:bold}.card h2{font-size:16px}
+@media(max-width:800px){body{display:block}aside{position:static;width:auto;height:auto}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}#tabs{display:flex;gap:6px;flex-wrap:wrap}
+#mergeBox,#dups{margin-bottom:12px;border-color:#e2b24a}#mergeList label{display:block;padding:3px}.dup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}.from{display:block;font-size:11px;color:#8592ad}
+#fPage{position:relative;max-width:900px;cursor:crosshair;user-select:none;touch-action:none}#fImg{width:100%;display:block}#fPage div{position:absolute;border:2px solid;pointer-events:none;font-size:11px;background:#1763e622}.cellimg{display:block;max-width:110px;border:1px solid var(--line);margin-bottom:2px}
+</style></head><body>
+<aside><b>AI Data Hub</b><span data-t="sub"></span><nav>
+<button class="on" data-view="work" data-t="navWork"></button><button data-view="history" data-t="navHist"></button><button data-view="rules" data-t="navRules"></button><button data-view="master" data-t="navMaster"></button><button data-view="forms" data-t="navForms"></button><button data-view="settings" data-t="navSet"></button></nav></aside>
+<main>
+<div class="top"><h1 id="title"></h1><div><label id="dataBox"><span data-t="dataset"></span> <select id="data"><option value="ja">日本語の注文書</option><option value="ko">조선어 주문서</option><option value="form">様式サンプル</option></select></label> <select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="ko">조선어</option></select></div></div>
+<section id="work">
+  <ol class="card steps" id="steps"><li><i>1</i><span data-t="s1"></span></li><li><i>2</i><span data-t="s2"></span></li><li><i>3</i><span data-t="s3"></span></li><li><i>4</i><span data-t="s4"></span></li><li><i>5</i><span data-t="s5"></span></li></ol>
+  <label class="card" id="drop" tabindex="0"><input type="file" id="file" multiple accept=".xlsx,.eml,.pdf,.png,.jpg,.jpeg"><span class="act" data-t="choose"></span><span id="msg"></span></label>
+  <div class="tabs"><span id="tabs"></span><button class="act" id="mergeOpen" data-t="merge" hidden></button><button class="act" id="split" data-t="split" hidden></button><button class="act" id="drop2" data-t="discard" hidden></button></div>
+  <div class="card" id="mergeBox" hidden><p data-t="mergeHelp"></p><div id="mergeList"></div><div class="bar"><button class="act" id="mergeCancel" data-t="cancel"></button><button class="act primary" id="mergeGo" data-t="mergeGo"></button></div></div>
+  <div class="card" id="dups" hidden></div>
+  <div class="wrap">
+    <div class="card"><h2 data-t="orig">原本</h2><div id="src" data-t="empty">ファイルを読み込むと、ここに原本が表示されます。</div></div>
+    <div class="card"><h2 data-t="result">読み取り結果（原本と照合してチェック）</h2>
+      <div class="order"><label id="hDataBox" hidden><span data-t="dataset"></span> <select id="hData"><option value="ja">日本語の注文書</option><option value="ko">조선어 주문서</option><option value="form">様式サンプル</option></select></label><label><span data-t="customer"></span> <select id="hCustomer"></select></label><label><span data-t="ordered"></span> <input type="date" id="hOrdered"></label><label><span data-t="due"></span> <input type="date" id="hDue"></label></div>
+      <div class="scroll"><table><thead><tr><th data-t="ok">確認</th><th data-t="written">記載品名</th><th data-t="aCode"></th><th data-t="product">商品</th><th data-t="qty">数量</th><th data-t="unit">単位</th><th data-t="why" id="whyHead">要確認の理由</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="sum"><span><span data-t="nAll"></span> <b id="nAll">0</b>　<span data-t="nWarn"></span> <b id="nWarn">0</b>　<span data-t="nDone"></span> <b id="nDone">0</b>　<span data-t="nLeft"></span> <b id="nLeft">0</b></span><span><span data-t="total"></span> <b id="total">-</b></span></div>
+      <div class="bar"><button class="act" id="add" disabled data-t="add">行を追加</button><button class="act primary" id="save" disabled data-t="save">確認済みの行をCSV出力</button></div>
+    </div>
+  </div>
+</section>
+<section id="history" hidden><div class="card"><table><thead><tr><th data-t="hAt"></th><th data-t="customer"></th><th data-t="hFile"></th><th data-t="hLines"></th><th>CSV</th></tr></thead><tbody id="hist"></tbody></table></div></section>
+<section id="master" hidden><div class="card"><p data-t="mHelp"></p><table><thead><tr><th data-t="mKind"></th><th data-t="mCount"></th><th data-t="mDown"></th><th data-t="mUp"></th></tr></thead><tbody id="masters"></tbody></table><p><b id="mMsg"></b></p></div></section>
+<section id="rules" hidden><div class="card"><h2 data-t="rules">会社ごとの変換ルール</h2><p data-t="rulesHelp">確認画面で商品を修正して出力すると、その表記が登録され、次回から自動で変換されます。</p>
+<table><thead><tr><th data-t="aWritten">注文書の表記</th><th data-t="aCode">商品コード</th><th data-t="aName">商品名</th></tr></thead><tbody id="alias"></tbody></table></div></section>
+<section id="forms" hidden><div class="card"><p data-t="fHelp"></p>
+<p><input type="file" id="fFile" accept=".pdf,.png,.jpg,.jpeg"> <label><span data-t="dataset"></span> <select id="fData"><option value="ja">日本語の注文書</option><option value="ko">조선어 주문서</option><option value="form" selected>様式サンプル</option></select></label> <input id="fName" maxlength="40"></p>
+<p><select id="fTool"><option value="code" data-t="fCode"></option><option value="qty" data-t="fQty"></option><option value="customer" data-t="fCust"></option></select> <button class="act" id="fClear" data-t="fClear"></button> <button class="act primary" id="fSave" data-t="setSave"></button> <b id="fMsg"></b></p>
+<div id="fPage"><img id="fImg" alt=""></div><ul id="fList"></ul></div></section>
+<section id="settings" hidden><div class="card"><h2 data-t="setTitle"></h2><p data-t="setHelp"></p>
+<table><thead><tr><th data-t="colName"></th><th data-t="colShow"></th><th data-t="colCsv"></th></tr></thead><tbody id="cols"></tbody></table>
+<p><input type="text" id="newName" maxlength="30"> <select id="newType"></select> <button class="act" id="newAdd" data-t="colAdd"></button></p>
+<div class="bar"><b id="setMsg"></b><button class="act primary" id="setSave" data-t="setSave"></button></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), DATA=["ja","ko"];
+let M, current_view="work";
+const TEXT={"navHist": ["処理履歴", "History", "처리 리력"], "navMaster": ["マスタ管理", "Master data", "마스터 관리"], "s1": ["ファイル読込", "Upload", "파일 올리기"], "s2": ["読み取り", "Read", "읽기"], "s3": ["コード変換", "Product codes", "코드 변환"], "s4": ["人の確認", "Check", "사람 확인"], "s5": ["CSV出力", "Export CSV", "CSV 출력"], "total": ["合計金額", "Total", "합계금액"], "hAt": ["出力日時", "Exported at", "출력시각"], "hFile": ["ファイル", "File", "파일"], "hLines": ["行数", "Lines", "행수"], "mHelp": ["CSVをダウンロードして直し、同じ列名でアップロードすると入れ替わります。", "Download the CSV, edit it, and upload it with the same column names to replace it.", "CSV를 내려받아 고친 뒤 같은 열 이름으로 올리면 바뀝니다."], "mKind": ["種類", "Master", "종류"], "mCount": ["件数", "Records", "건수"], "mDown": ["ダウンロード", "Download", "내려받기"], "mUp": ["アップロードして入れ替え", "Upload to replace", "올려서 바꾸기"], "mProducts": ["商品マスタ", "Products", "상품마스터"], "mCustomers": ["得意先マスタ", "Customers", "거래처마스터"], "mDone": ["{0}件に入れ替えました。", "Replaced with {0} records.", "{0}건으로 바꾸었습니다."], "navSet": ["表示設定", "Display settings", "화면 설정"], "setTitle": ["列の表示設定", "Column settings", "열 설정"], "setHelp": ["使う列にチェックを入れて「保存」を押してください。", "Tick the columns you use, then press Save.", "쓰려는 열에 표시하고 '보관'을 누르십시오."], "colName": ["列の名前", "Column name", "열 이름"], "colShow": ["画面に表示", "Show on screen", "화면에 표시"], "colCsv": ["CSVに出力", "Put in CSV", "CSV에 넣기"], "colAdd": ["列を追加", "Add column", "열 추가"], "setSave": ["保存", "Save", "보관"], "setSaved": ["保存しました。", "Saved.", "보관했습니다."], "notSaved": ["まだ保存していません。", "Not saved yet.", "아직 보관하지 않았습니다."], "typeInput": ["手で入力する列", "Typed by hand", "손으로 입력"], "typeMaster": ["商品マスタから: {0}", "From product master: {0}", "상품마스터에서: {0}"], "dataset": ["会社", "Company", "회사"], "title": ["AI Data Hub｜受注データ連携", "AI Data Hub | Order data integration", "AI Data Hub｜주문자료 련동"], "sub": ["受注データ連携｜株式会社みほん食品卸（デモ）", "Order data integration | Mihon Food Wholesale (demo)", "주문자료 련동｜미혼 식품도매(시연)"], "navWork": ["受注の取込・確認", "Import & review", "주문 읽기·확인"], "navRules": ["変換ルール（別名辞書）", "Conversion rules (aliases)", "변환규칙(별명사전)"], "from": ["取引先からの注文", "Orders from customers", "거래처의 주문"], "fromSub": ["Excel・メール・PDF", "Excel, e-mail, PDF", "Excel·전자우편·PDF"], "hubSub": ["抽出 → 商品コード変換 → 照合・確認", "Extract → product codes → check", "추출 → 상품코드 변환 → 대조·확인"], "to": ["自社の基幹システム", "Your core system", "자사 기간체계"], "toSub": ["取込用CSV", "Import CSV", "넣기용 CSV"], "choose": ["ファイルを選択", "Choose file", "파일 선택"], "nAll": ["読み取り行数", "Lines read", "읽은 행수"], "nWarn": ["要確認", "Needs attention", "확인 필요"], "nDone": ["確認済み", "Confirmed", "확인 완료"], "nLeft": ["未確認", "Not confirmed", "미확인"], "orig": ["原本", "Original", "원본"], "result": ["読み取り結果（原本と照合してチェック）", "Results (compare with the original, then tick)", "읽기 결과(원본과 대조하고 표식)"], "ok": ["確認", "OK", "확인"], "customer": ["得意先", "Customer", "거래처"], "ordered": ["受注日", "Order date", "주문일"], "due": ["納品日", "Delivery date", "납품일"], "written": ["記載品名", "Name as written", "적힌 품명"], "product": ["商品", "Product", "상품"], "qty": ["数量", "Qty", "수량"], "unit": ["単位", "Unit", "단위"], "why": ["要確認の理由", "Why check", "확인 리유"], "add": ["行を追加", "Add line", "행 추가"], "save": ["確認済みの行をCSV出力", "Export confirmed lines", "확인한 행 CSV 출력"], "rules": ["会社ごとの変換ルール", "Company conversion rules", "회사별 변환규칙"], "rulesHelp": ["確認画面で商品を修正して出力すると、その表記が登録され、次回から自動で変換されます。", "When you correct a product and export, the spelling is saved and converted automatically next time.", "확인화면에서 상품을 고치고 출력하면 그 표기가 등록되여 다음부터 자동변환됩니다."], "aWritten": ["注文書の表記", "Spelling on the order", "주문서의 표기"], "aCode": ["商品コード", "Product code", "상품코드"], "aName": ["商品名", "Product name", "상품명"], "empty": ["ファイルを読み込むと、ここに原本が表示されます。", "The original appears here after you load a file.", "파일을 읽으면 여기에 원본이 표시됩니다."], "start": ["注文書を選ぶか、ここにドロップしてください（10件まで）。", "Choose orders or drop them here (up to 10).", "주문서를 고르거나 여기에 끌어다놓으십시오(10건까지)."], "reading": ["{0} を読み取り中…", "Reading {0}…", "{0} 읽는 중…"], "read": ["{0}: {1}行を読み取りました。", "{0}: {1} lines read.", "{0}: {1}행을 읽었습니다."], "unread": [" 未読の行: {0}", " Lines not understood: {0}", " 해석하지 못한 행: {0}"], "left": ["未確認の行が{0}行あります。このまま出力する場合はもう一度押してください。", "{0} lines are not confirmed. Press again to export anyway.", "미확인 행이 {0}개 있습니다. 그대로 출력하려면 한번 더 누르십시오."], "saved": ["{0}行を出力しました。", "{0} lines exported.", "{0}행을 출력했습니다."], "noMaster": ["マスタを読み込めません。", "Cannot load the master data.", "마스터자료를 읽을수 없습니다."], "select": ["-- 選択 --", "-- select --", "-- 선택 --"], "cand": ["候補: ", "Suggestions: ", "후보: "], "none": ["まだ登録はありません", "Nothing saved yet", "아직 등록된것이 없습니다"], "過去受注参照": ["過去受注参照", "Refers to past order", "과거주문 참조"], "商品不明": ["商品不明", "Unknown product", "상품 불명"], "入数未設定": ["入数未設定", "Case size not set", "상자당 개수 미설정"], "単位違い": ["単位違い", "Unit mismatch", "단위 불일치"], "数量異常": ["数量異常", "Unusual quantity", "수량 이상"], "得意先不明": ["得意先不明", "Unknown customer", "거래처 불명"], "受注日なし": ["受注日なし", "No order date", "주문일 없음"], "納品日なし": ["納品日なし", "No delivery date", "납품일 없음"], "未読の行あり": ["未読の行あり", "Unread lines exist", "읽지 못한 행 있음"], "手入力": ["手入力", "Added by hand", "수동 입력"], "readMany": ["{0}件を読み取りました。", "{0} files read.", "{0}건을 읽었습니다."], "failed": ["読み取れなかったファイル: {0}", "Could not read: {0}", "읽지 못한 파일: {0}"], "tooMany": ["一度に10件までです。", "Up to 10 files at a time.", "한번에 10건까지입니다."], "restored": ["作業中の注文{0}件を復元しました。", "Restored {0} unfinished orders.", "작업중이던 주문 {0}건을 되살렸습니다."], "noSave": ["作業内容を保存できません。", "Your work could not be saved.", "작업내용을 보관하지 못했습니다."], "discard": ["この注文を一覧から削除", "Remove this order", "이 주문을 목록에서 지우기"], "again": ["削除するにはもう一度押してください。", "Press again to remove it.", "지우려면 한번 더 누르십시오."], "OCR推定": ["OCR推定", "OCR guess", "OCR 추정"], "merge": ["ファイルをまとめる", "Merge files", "파일 합치기"], "split": ["まとめを解除", "Split again", "합치기 취소"], "mergeHelp": ["1件の注文にするファイルを選んでください。得意先と納品日が同じものだけまとめられます。", "Tick the files that make one order. Customer and delivery date must agree.", "한 주문으로 만들 파일을 고르십시오. 거래처와 납품일이 같아야 합니다."], "mergeGo": ["1件にまとめる", "Merge into one", "하나로 합치기"], "cancel": ["やめる", "Cancel", "그만두기"], "pickTwo": ["2件以上選んでください。", "Pick at least two.", "2건이상 고르십시오."], "merged": ["{0}件を1件にまとめました。", "{0} files merged.", "{0}건을 하나로 합쳤습니다."], "splitAgain": ["解除するとまとめた後の修正は消えます。もう一度押してください。", "Changes made after merging will be lost. Press again.", "합친 뒤에 고친 내용은 없어집니다. 한번 더 누르십시오."], "dupTitle": ["同じ商品が複数あります。扱いを選んでください。", "The same product appears more than once. Choose what to do.", "같은 상품이 겹칩니다. 처리방법을 고르십시오."], "dup_sum": ["合算", "Add up", "더하기"], "dup_last": ["後の数量に訂正", "Use the later one", "뒤의 것으로 바꾸기"], "dup_first": ["最初だけ残す", "Keep the first", "앞의 것만 남기기"], "dup_both": ["別々に残す", "Keep both", "따로 두기"], "dupUnit": ["単位が違うため合算できません。", "Different units cannot be added.", "단위가 달라 더할수 없습니다."], "dupFirst": ["先に重複商品の扱いを選んでください。", "Resolve the repeated products first.", "먼저 겹친 상품의 처리방법을 고르십시오."], "navForms": ["様式登録", "Order forms", "양식 등록"], "fHelp": ["空欄または記入済みの注文書を読み込み、商品コード列と数量列をマウスで囲んでください（見出し行は含めない）。表が左右にある場合は両方指定します。", "Load a sample form and drag a box around each product code column and quantity column (without the heading row). Do both tables if there are two.", "주문서 예시를 올리고 상품코드 렬과 수량 렬을 마우스로 둘러싸십시오(제목줄 제외). 표가 좌우 2개면 둘 다 지정합니다."], "fCode": ["商品コード列", "Code column", "상품코드 렬"], "fQty": ["数量列", "Quantity column", "수량 렬"], "fCust": ["得意先コード（任意）", "Customer code (optional)", "거래처코드(선택)"], "f_code": ["コード", "Code", "코드"], "f_qty": ["数量", "Qty", "수량"], "f_customer": ["得意先", "Customer", "거래처"], "fClear": ["指定をやり直す", "Clear boxes", "지정 다시하기"], "fName": ["様式の名前", "Form name", "양식 이름"], "fDelete": ["削除", "Delete", "지우기"], "fNeed": ["ファイル・名前・同じ数のコード列と数量列が必要です。", "Need a file, a name, and as many code columns as quantity columns.", "파일, 이름, 같은 수의 코드 렬과 수량 렬이 필요합니다."], "自動検出": ["自動検出", "Auto-detected", "자동 인식"], "数量を入力": ["数量を入力", "Type the quantity", "수량을 입력"]}, ERR=[["^会社が違う", "Orders of different companies cannot be merged", "회사가 다른 주문은 합칠수 없습니다"], ["^得意先か納品日が違う", "Customer or delivery date differ, so they cannot be merged", "거래처나 납품일이 달라 합칠수 없습니다"], ["^出力済みの注文と同じ行が(\\d+)", "$1 lines were already exported. Press again to export anyway", "이미 출력한 주문과 같은 행이 $1개 있습니다. 그래도 출력하려면 한번 더 누르십시오"], ["^CSVを読めません", "Cannot read the CSV (UTF-8 or Shift-JIS)", "CSV를 읽을수 없습니다(UTF-8 또는 Shift-JIS)"], ["^必要な列がないか、空欄があります: (.*)", "Missing columns or empty cells: $1", "필요한 열이 없거나 빈칸이 있습니다: $1"], ["^コードが重複", "Duplicate codes", "코드가 중복됩니다"], ["^入数は整数", "Case size must be a whole number", "入数(상자당 개수)는 옹근수여야 합니다"], ["^列の数", "Check the number and names of the columns", "열의 개수와 이름을 확인하십시오"], ["^列名にShift-JIS", "A column name has characters a Shift-JIS CSV cannot hold", "열 이름에 일본어 CSV에 넣을수 없는 글자가 있습니다"], ["^(\\d+)行目: Shift-JIS", "Line $1: the text has characters a Shift-JIS CSV cannot hold", "$1번째 행: 일본어 CSV(Shift-JIS)에 넣을수 없는 글자가 있습니다(한글 메모 등)"], ["^列設定ファイル", "The column settings file (columns.yml) has an error", "렬 설정파일(columns.yml)에 오류가 있습니다"], ["^対応形式", "Supported formats: xlsx, eml, pdf, png, jpg", "지원형식: xlsx, eml, pdf, png, jpg"], ["^ファイルが大きすぎます", "The file is too large (10 MB limit)", "파일이 너무 큽니다(10MB까지)"], ["^読み取りに失敗しました: (.*)", "Could not read the file: $1", "파일을 읽지 못했습니다: $1"], ["^確認済みの行がありません", "No confirmed lines", "확인한 행이 없습니다"], ["^(\\d+)行目: 得意先", "Line $1: check customer, product and quantity", "$1번째 행: 거래처·상품·수량을 확인하십시오"], ["^(\\d+)行目: (.*)の単位は(.*)です", "Line $1: the unit of $2 is $3", "$1번째 행: $2의 단위는 $3입니다"], ["^PDFは1ページ", "Only one-page PDFs are supported", "PDF는 1페지만 지원합니다"], ["^Tesseractが見つかりません", "Tesseract was not found. Install it or set TESSERACT_CMD", "Tesseract를 찾지 못했습니다. 설치하거나 TESSERACT_CMD를 지정하십시오"], ["^OCRに失敗しました", "OCR failed. Check that Japanese language data is installed", "OCR에 실패했습니다. 일본어 언어자료가 설치되였는지 확인하십시오"], ["^表が見つかりません", "No table found (only ruled order sheets are supported)", "표를 찾지 못했습니다(괘선이 있는 주문서만 지원)"], ["^対応していない様式", "Unsupported layout (needs name, spec, quantity, unit columns)", "지원하지 않는 양식입니다(품명·규격·수량·단위 4렬 필요)"], ["^入力内容を確認", "Check the entries (dates, quantities)", "입력내용을 확인하십시오(날자·수량)"]];
+let lang="ja", note=["start"];
+try{lang=localStorage.getItem("lang")||"ja"}catch(e){}
+if(!["ja","en","ko"].includes(lang))lang="ja";
+const t=(k,...a)=>(TEXT[k]?TEXT[k][["ja","en","ko"].indexOf(lang)]:k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+function server(m){if(lang==="ja")return m;for(const [p,en,ko] of ERR){const r=m.match(new RegExp(p));if(r)return (lang==="en"?en:ko).replace(/\$(\d)/g,(x,i)=>r[i])}return m}
+function showNote(){const [k,...a]=note;$("msg").textContent=k==="error"?server(a[0]):k==="read"?t("read",a[0],a[1])+(a[2]?t("unread",a[2]):""):t(k,...a)}
+function say(...n){note=n;showNote()}
+function translate(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=t(n.dataset.t));showNote();headers();title();if(typeof current_view!=="undefined"&&current_view!=="work")view(current_view);if(M&&doc)showDups()}
+const el=(tag,props={})=>Object.assign(document.createElement(tag),props);
+function select(options,value){const s=el("select");for(const [v,t] of options)s.append(el("option",{value:v,textContent:t}));s.value=value;return s}
+const columns=()=>((M&&M.columns)||[]).filter(c=>c.show!==false);
+let docs=[], doc=null, cache={}, forced=false, warned=false, saved=false, timer=null, chain=Promise.resolve();
+async function error(r){const d=await r.json().catch(()=>({}));return typeof d.detail==="string"?d.detail:"入力内容を確認してください（日付・数量）"}
+async function masters(data,fresh){
+  if(fresh||!cache[data]){const r=await fetch("/api/masters?data="+data);if(!r.ok){say("error",await error(r));throw 0}cache[data]=await r.json()}
+  return cache[data];
+}
+function headers(){
+  document.querySelectorAll("th.extra").forEach(n=>n.remove());
+  for(const c of columns())$("whyHead").before(el("th",{className:"extra",textContent:c.label[lang]||c.label.ja}));
+}
+const HEAD={hCustomer:"customer",hOrdered:"ordered",hDue:"due"};
+function fill(tr){
+  const f=tr.fields, p=M.products.find(x=>x.code===f.code.value), q=Number(f.qty.value)||0;
+  const price=p?parseFloat(p.fields["単価"]):NaN, ok=p&&q&&(f.unit.value===p.unit||f.unit.value==="ケース")&&!isNaN(price);
+  tr.amount=ok?Math.round(price*(f.unit.value==="ケース"?q*Number(p.fields["入数"]):q)):null;
+  f.number.textContent=f.code.value;
+  for(const c of columns()){
+    const n=tr.extras[c.key];
+    if(c.from==="master")n.textContent=p?(p.fields[c.field]??""):"";
+    if(c.from==="amount")n.textContent=ok?tr.amount.toLocaleString():"";
+  }
+}
+function extras(tr){
+  tr.querySelectorAll("td.extra").forEach(n=>n.remove());tr.extras={};
+  for(const c of columns()){
+    const n=c.from==="input"?el("input",{type:"text",size:12,value:tr.typed[c.key]||""}):el("span");tr.extras[c.key]=n;
+    if(c.from==="input")n.oninput=()=>{tr.typed[c.key]=n.value;tr.fields.ok.checked=false;changed()};
+    const td=el("td",{className:"extra"});td.append(n);tr.lastChild.before(td);
+  }
+}
+function tags(l){
+  const why=el("span");(l["要確認"]?l["要確認"].split("/"):[]).forEach(k=>{const n=el("span",{className:"tag",textContent:t(k)});n.dataset.t=k;why.append(n)});
+  if(l["候補"]){const d=el("div"),h=el("span",{textContent:t("cand")});h.dataset.t="cand";d.append(h,l["候補"].split(" ").map(c=>(M.products.find(p=>p.code===c)||{}).name).join("、"));why.append(d)}
+  return why;
+}
+function written(l){
+  const n=el("span",{textContent:l["記載品名"]});
+  if(doc&&doc.preview.parts)n.append(el("span",{className:"from",textContent:l["ファイル"]}));
+  return n;
+}
+// the same product on two lines is an addition, a correction or a double send: a person decides
+function duplicates(){
+  const groups={};
+  for(const tr of $("rows").children){const c=tr.fields.code.value;if(c)(groups[c]=groups[c]||[]).push(tr)}
+  return Object.values(groups).filter(g=>g.length>1&&!g.every(x=>x.line.dupOk));
+}
+function showDups(){
+  const list=duplicates();$("dups").hidden=!list.length;$("dups").replaceChildren();
+  if(!list.length)return;
+  $("dups").append(el("b",{textContent:t("dupTitle")}));
+  for(const g of list){
+    const p=M.products.find(x=>x.code===g[0].fields.code.value), box=el("div",{className:"dup"});
+    box.append(el("span",{textContent:`${p?p.name:""}: `+g.map(x=>`${x.fields.qty.value}${x.fields.unit.value} (${x.line["ファイル"]})`).join(" ／ ")}));
+    for(const way of ["sum","last","first","both"]){const b=el("button",{className:"act",textContent:t("dup_"+way)});b.onclick=()=>resolve(g,way);box.append(b)}
+    $("dups").append(box);
+  }
+}
+function resolve(g,way){
+  if(way==="both"){g.forEach(x=>x.line.dupOk=true)}
+  else{
+    if(way==="sum"){
+      if(new Set(g.map(x=>x.fields.unit.value)).size>1){say("dupUnit");return}
+      g[0].fields.qty.value=g.reduce((a,x)=>a+Number(x.fields.qty.value),0);
+      g[0].line["ファイル"]=[...new Set(g.map(x=>x.line["ファイル"]))].join("+");
+      g[0].typed={...g[0].typed};
+    }
+    const keep=way==="last"?g[g.length-1]:g[0];
+    keep.fields.ok.checked=false;fill(keep);g.filter(x=>x!==keep).forEach(x=>x.remove());
+  }
+  changed();tabs();
+}
+function row(l){
+  const tr=el("tr");tr.line=l;tr.typed={...(l.extra||{})};
+  if(l["要確認"])tr.className="warn";
+  const f={ok:el("input",{type:"checkbox",checked:!!l.ok}),
+    customer:select([["","?"],...M.customers.map(c=>[c.code,c.name])],l["得意先コード"]),
+    ordered:el("input",{type:"date",value:l["受注日"]}),due:el("input",{type:"date",value:l["納品日"]}),
+    written:written(l),number:el("span"),
+    code:select([["",t("select")],...M.products.map(p=>[p.code,p.name])],l["商品コード"]),
+    qty:el("input",{type:"number",min:1,value:l["数量"]||""}),
+    unit:select([...new Set(["",...M.units,l["単位"]||""])].map(u=>[u,u||"?"]),l["単位"]),why:tags(l)};
+  for(const [k,node] of Object.entries(f)){const td=el("td");if(k==="qty"&&l["画像"])td.append(el("img",{src:l["画像"],className:"cellimg",alt:""}));td.append(node);if(!["customer","ordered","due"].includes(k))tr.append(td);
+    node.oninput=()=>{if(k!=="ok"){f.ok.checked=false;fill(tr)}changed()}}
+  f.code.options[0].dataset.t="select";tr.fields=f;tr.extras={};extras(tr);fill(tr);$("rows").append(tr);
+}
+const snapshot=()=>[...$("rows").children].map(tr=>{const f=tr.fields;return{...tr.line,"得意先コード":f.customer.value,"受注日":f.ordered.value,"納品日":f.due.value,"商品コード":f.code.value,"数量":f.qty.value,"単位":f.unit.value,ok:f.ok.checked,extra:tr.typed}});
+function save(d){
+  const body=JSON.stringify({lines:d.lines,data:d.data});
+  chain=chain.then(()=>fetch("/api/drafts/"+d.id,{method:"PUT",headers:{"Content-Type":"application/json"},body,keepalive:body.length<60000})).then(r=>{if(!r.ok)say("noSave")}).catch(()=>say("noSave"));
+}
+function changed(){if(!doc)return;forced=warned=saved=false;doc.lines=snapshot();count();showDups();clearTimeout(timer);const d=doc;timer=setTimeout(()=>save(d),300)}
+function flush(){if(doc&&timer){clearTimeout(timer);timer=null;save(doc)}}
+window.addEventListener("beforeunload",flush);
+function count(){
+  const all=[...$("rows").children], done=all.filter(x=>x.fields.ok.checked).length;
+  all.forEach(x=>x.classList.toggle("done",x.fields.ok.checked));
+  $("nAll").textContent=all.length;$("nWarn").textContent=all.filter(x=>x.classList.contains("warn")).length;
+  $("nDone").textContent=done;$("nLeft").textContent=all.length-done;$("save").disabled=!done;$("add").disabled=!doc;
+  const priced=all.filter(x=>x.amount!=null);$("total").textContent=priced.length?"¥"+priced.reduce((a,x)=>a+x.amount,0).toLocaleString():"-";
+  const now=saved?5:!doc?0:done&&done===all.length?4:3;
+  [...$("steps").children].forEach((li,i)=>{li.className=i<now?"done":i===now?"now":"";li.firstChild.textContent=i<now?"✓":i+1});
+}
+function tabs(){
+  $("tabs").replaceChildren(...docs.map(d=>{const b=el("button",{className:"act"+(d===doc?" primary":""),textContent:`${d.name} (${d.lines.filter(l=>l.ok).length}/${d.lines.length})`});b.onclick=()=>show(d);return b}));
+  $("drop2").hidden=!doc;$("mergeOpen").hidden=!doc||docs.length<2;$("split").hidden=!(doc&&doc.preview.parts);
+}
+async function show(d){
+  flush();if(d){try{M=await masters(d.data)}catch(e){return}}
+  doc=d;forced=warned=false;splitting=null;$("mergeBox").hidden=true;$("rows").replaceChildren();$("src").replaceChildren();
+  for(const id in HEAD)$(id).value="";
+  if(d){
+    delete $("src").dataset.t;headers();
+    $("hCustomer").replaceChildren(...[["","?"],...M.customers.map(c=>[c.code,c.name])].map(([v,x])=>el("option",{value:v,textContent:x})));
+    const first=d.lines[0]||{};$("hCustomer").value=first["得意先コード"]||"";$("hOrdered").value=first["受注日"]||"";$("hDue").value=first["納品日"]||"";
+    for(const part of d.preview.parts||[{preview:d.preview}]){
+      if(part.name)$("src").append(el("h2",{textContent:part.name}));
+      $("src").append(part.preview.image?el("img",{src:part.preview.image,alt:"原本"}):el("div",{textContent:part.preview.text}));
+    }
+    d.lines.forEach(row);
+  }else{$("src").dataset.t="empty";$("src").textContent=t("empty")}
+  $("hDataBox").hidden=!(d&&!d.lines.length);if(d)$("hData").value=d.data;
+  count();tabs();showDups();
+}
+$("hData").onchange=async()=>{const d=doc;d.data=$("hData").value;save(d);await chain;await show(d)};
+for(const [id,k] of Object.entries(HEAD))$(id).onchange=()=>{for(const tr of $("rows").children){tr.fields[k].value=$(id).value;tr.fields.ok.checked=false}changed();tabs()};
+$("rows").addEventListener("input",()=>setTimeout(tabs,0));
+async function load(list){
+  const all=[...list];if(!all.length)return;
+  if(all.length>10){say("tooMany");return}
+  const failed=[];saved=false;
+  for(const [i,file] of all.entries()){
+    say("reading",`${file.name} (${i+1}/${all.length})`);
+    const body=new FormData();body.append("file",file);
+    try{const r=await fetch("/api/read",{method:"POST",body});
+      if(!r.ok){failed.push(file.name+": "+server(await error(r)));continue}
+      const d=await r.json();docs.push(d);if(!doc||i===0)await show(d);else tabs();
+      if(doc===d)say("read",d.name,d.lines.length,d.unread.join(" / "));
+    }catch(e){failed.push(file.name)}
+  }
+  if(failed.length)say("failed",failed.join(" / "));else if(all.length>1)say("readMany",all.length);
+}
+$("file").onchange=e=>{load(e.target.files);setTimeout(()=>e.target.value="",0)};
+const drop=$("drop");
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");load(e.dataTransfer.files)};
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+$("add").onclick=()=>{row({"ファイル":doc.name,"記載品名":"","得意先コード":$("hCustomer").value,"受注日":$("hOrdered").value,"納品日":$("hDue").value,"商品コード":"","数量":"","単位":"","要確認":"手入力","候補":""});changed();tabs()};
+let dropping=null, splitting=null;
+$("mergeOpen").onclick=()=>{
+  $("mergeBox").hidden=false;
+  $("mergeList").replaceChildren(...docs.filter(d=>d.data===doc.data).map(d=>{const l=el("label"),b=el("input",{type:"checkbox",checked:d===doc,value:d.id});l.append(b," "+d.name);return l}));
+};
+$("mergeCancel").onclick=()=>$("mergeBox").hidden=true;
+$("mergeGo").onclick=async()=>{
+  const ids=[...$("mergeList").querySelectorAll("input:checked")].map(x=>Number(x.value));
+  if(ids.length<2){say("pickTwo");return}
+  flush();await chain;
+  const r=await fetch("/api/drafts/merge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})});
+  if(!r.ok){say("error",await error(r));return}
+  const d=await r.json(), at=docs.findIndex(x=>ids.includes(x.id));
+  docs=docs.filter(x=>!ids.includes(x.id));docs.splice(at,0,d);await show(d);say("merged",ids.length);
+};
+$("split").onclick=async()=>{
+  if(splitting!==doc){splitting=doc;say("splitAgain");return}
+  clearTimeout(timer);timer=null;await chain;
+  const r=await fetch(`/api/drafts/${doc.id}/split`,{method:"POST"});
+  if(!r.ok){say("error",await error(r));return}
+  const parts=await r.json(), at=docs.indexOf(doc);docs.splice(at,1,...parts);await show(parts[0]);say("start");
+};
+$("drop2").onclick=async()=>{
+  if(dropping!==doc){dropping=doc;say("again");return}
+  clearTimeout(timer);timer=null;await chain;await fetch("/api/drafts/"+doc.id,{method:"DELETE"});
+  docs=docs.filter(d=>d!==doc);dropping=null;await show(docs[0]||null);say("start");
+};
+$("save").onclick=async()=>{
+  const d=doc, all=[...$("rows").children], rows=all.filter(x=>x.fields.ok.checked);
+  if(rows.length<all.length&&!warned&&!forced){warned=true;say("left",all.length-rows.length);return}
+  if(duplicates().length){say("dupFirst");$("dups").scrollIntoView();return}
+  flush();
+  const body=rows.map(x=>{const f=x.fields;return{file:x.line["ファイル"],written:x.line["記載品名"],customer:f.customer.value,ordered:f.ordered.value,due:f.due.value,code:f.code.value,qty:Number(f.qty.value),unit:f.unit.value,extra:x.typed}});
+  $("save").disabled=true;
+  const r=await fetch(`/api/export?data=${d.data}${forced?"&force=true":""}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok){forced=r.status===409;say("error",await error(r));$("save").disabled=false;return}
+  el("a",{href:URL.createObjectURL(await r.blob()),download:"orders.csv"}).click();
+  const rest=snapshot().filter(l=>!l.ok);await chain;
+  if(rest.length){d.lines=rest;save(d);await show(d)}
+  else{await fetch("/api/drafts/"+d.id,{method:"DELETE"});docs=docs.filter(x=>x!==d);await show(docs[0]||null)}
+  say("saved",rows.length);saved=true;count();
+};
+function title(){$("title").textContent=document.querySelector("nav button.on").textContent}
+async function openRules(){
+  const list=await (await fetch("/api/aliases?data="+$("data").value)).json();$("alias").replaceChildren();
+  for(const a of list.length?list:[{written:t("none"),code:"",name:""}]){const tr=el("tr");for(const v of [a.written,a.code,a.name])tr.append(el("td",{textContent:v}));$("alias").append(tr)}
+}
+async function openHistory(){
+  const list=await (await fetch("/api/history")).json();$("hist").replaceChildren();
+  for(const h of list){const tr=el("tr");for(const v of [h.at,h.customers,h.files,h.lines])tr.append(el("td",{textContent:v}));
+    const td=el("td");td.append(el("a",{href:"/api/history/"+h.id,textContent:t("mDown")}));tr.append(td);$("hist").append(tr)}
+}
+async function openMaster(){
+  const data=$("data").value, m=await masters(data,true);$("masters").replaceChildren();
+  for(const [kind,name,n] of [["products","mProducts",m.products.length],["customers","mCustomers",m.customers.length]]){
+    const tr=el("tr"), input=el("input",{type:"file",accept:".csv"});
+    input.onchange=async()=>{const body=new FormData();body.append("file",input.files[0]);
+      const r=await fetch(`/api/master/${kind}?data=${data}`,{method:"POST",body});
+      if(!r.ok){$("mMsg").textContent=server(await error(r));input.value="";return}
+      const d=await r.json();await masters(data,true);if(doc)await show(doc);await openMaster();$("mMsg").textContent=t("mDone",d.rows)};
+    for(const node of [t(name),n,el("a",{href:`/api/master/${kind}?data=${data}`,textContent:t("mDown")}),input]){const td=el("td");td.append(node);tr.append(td)}
+    $("masters").append(tr);
+  }
+}
+let cols=[];
+function drawSettings(){
+  $("cols").replaceChildren();
+  for(const c of cols){
+    const tr=el("tr");tr.append(el("td",{textContent:c.label[lang]||c.label.ja}));
+    for(const k of ["show","csv"]){const box=el("input",{type:"checkbox",checked:c[k]!==false});box.onchange=()=>{c[k]=box.checked;$("setMsg").textContent=t("notSaved")};const td=el("td");td.append(box);tr.append(td)}
+    $("cols").append(tr);
+  }
+  const m=Object.values(cache)[0], fields=Object.keys((m&&m.products[0]&&m.products[0].fields)||{}).filter(x=>!["商品コード","商品名"].includes(x));
+  $("newType").replaceChildren(el("option",{value:"",textContent:t("typeInput")}),...fields.map(x=>el("option",{value:x,textContent:t("typeMaster",x)})));
+  $("newName").placeholder=t("colName");
+}
+async function openSettings(){$("setMsg").textContent="";await masters($("data").value);const r=await fetch("/api/columns");if(!r.ok){$("setMsg").textContent=server(await error(r));return}cols=await r.json();drawSettings()}
+$("newAdd").onclick=()=>{
+  const name=$("newName").value.trim(), field=$("newType").value;if(!name){$("newName").focus();return}
+  cols.push({key:"c"+Date.now(),from:field?"master":"input",field,label:{ja:name,en:name,ko:name},show:true,csv:true});
+  $("newName").value="";drawSettings();$("setMsg").textContent=t("notSaved");
+};
+$("setSave").onclick=async()=>{
+  const r=await fetch("/api/columns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cols)});
+  if(!r.ok){$("setMsg").textContent=server(await error(r));return}
+  for(const m of Object.values(cache))m.columns=cols;
+  if(doc){headers();for(const tr of $("rows").children){extras(tr);fill(tr)}count()}
+  $("setMsg").textContent=t("setSaved");
+};
+let shapes=[], start=null, formImage="";
+const COLOR={code:"#1763e6",qty:"#e8710a",customer:"#17a05a"};
+function drawShapes(extra){
+  document.querySelectorAll("#fPage div").forEach(n=>n.remove());
+  for(const s of extra?[...shapes,extra]:shapes){const [x0,y0,x1,y1]=s.box,n=el("div",{textContent:t("f_"+s.kind)});
+    Object.assign(n.style,{left:x0*100+"%",top:y0*100+"%",width:(x1-x0)*100+"%",height:(y1-y0)*100+"%",borderColor:COLOR[s.kind]});$("fPage").append(n)}
+}
+const point=e=>{const r=$("fImg").getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v));return[c((e.clientX-r.left)/r.width),c((e.clientY-r.top)/r.height)]};
+const boxOf=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
+$("fPage").onpointerdown=e=>{if(!formImage)return;e.preventDefault();start=point(e);$("fPage").setPointerCapture(e.pointerId)};
+$("fPage").onpointermove=e=>{if(start)drawShapes({kind:$("fTool").value,box:boxOf(start,point(e))})};
+$("fPage").onpointerup=e=>{if(!start)return;const box=boxOf(start,point(e)),kind=$("fTool").value;start=null;
+  if(box[2]-box[0]>0.01&&box[3]-box[1]>0.01){if(kind==="customer")shapes=shapes.filter(s=>s.kind!==kind);shapes.push({kind,box});
+    if(kind!=="customer")$("fTool").value=kind==="code"?"qty":"code"}
+  drawShapes()};
+$("fClear").onclick=()=>{shapes=[];$("fTool").value="code";drawShapes()};
+$("fFile").onchange=async()=>{
+  const body=new FormData();body.append("file",$("fFile").files[0]);const r=await fetch("/api/forms/page",{method:"POST",body});
+  if(!r.ok){$("fMsg").textContent=server(await error(r));return}
+  formImage=(await r.json()).image;$("fImg").src=formImage;shapes=[];$("fTool").value="code";drawShapes();$("fMsg").textContent="";
+};
+async function openForms(){
+  $("fName").placeholder=t("fName");const list=await (await fetch("/api/forms")).json();$("fList").replaceChildren();
+  for(const f of list){const li=el("li",{textContent:f.name+" "}),b=el("button",{className:"act",textContent:t("fDelete")});
+    let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent=t("again");return}await fetch("/api/forms/"+f.id,{method:"DELETE"});openForms()};li.append(b);$("fList").append(li)}
+}
+$("fSave").onclick=async()=>{
+  const left=(a,b)=>a.box[0]-b.box[0], code=shapes.filter(s=>s.kind==="code").sort(left), qty=shapes.filter(s=>s.kind==="qty").sort(left), cust=shapes.find(s=>s.kind==="customer");
+  if(!formImage||!$("fName").value.trim()||!code.length||code.length!==qty.length){$("fMsg").textContent=t("fNeed");return}
+  const r=await fetch("/api/forms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("fName").value.trim(),data:$("fData").value,image:formImage,columns:code.map((c,i)=>({code:c.box,qty:qty[i].box})),customer:cust?cust.box:null})});
+  if(!r.ok){$("fMsg").textContent=server(await error(r));return}
+  $("fMsg").textContent=t("setSaved");openForms();
+};
+function view(name){
+  for(const v of ["work","history","rules","master","forms","settings"])$(v).hidden=name!==v;
+  $("dataBox").hidden=!["rules","master"].includes(name);title();
+  if(name==="history")openHistory();if(name==="rules")openRules();if(name==="master")openMaster();if(name==="settings")openSettings();if(name==="forms")openForms();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));flush();current_view=b.dataset.view;$("mMsg").textContent="";view(current_view)});
+$("data").onchange=()=>view(current_view);
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;try{localStorage.setItem("lang",lang)}catch(x){}translate()};
+translate();count();$("dataBox").hidden=true;
+(async()=>{try{docs=await (await fetch("/api/drafts")).json();if(docs.length){await show(docs[0]);say("restored",docs.length)}}catch(e){say("noSave")}})();
+</script></body></html>

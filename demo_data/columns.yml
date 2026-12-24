@@ -1,0 +1,10 @@
+# 추가 열 설정. 저장한 뒤 브라우저를 새로고침하면 반영됩니다. 줄 앞에 # 을 붙이면 그 열이 빠집니다.
+#   from: master  → 상품마스터의 값 (field 에 열 이름: 規格, 単価 등. 조선어 마스터의 규격·단가도 같은 이름으로 씁니다)
+#   from: amount  → 금액 = 기본수량 × 단가
+#   from: input   → 화면에서 직접 입력
+#   csv: false    → 화면에만 보이고 CSV에는 넣지 않음
+columns:
+  - {key: spec,   from: master, field: 規格, label: {ja: 規格, en: Spec,       ko: 규격}}
+  - {key: price,  from: master, field: 単価, label: {ja: 単価, en: Unit price, ko: 단가}}
+  - {key: amount, from: amount,              label: {ja: 金額, en: Amount,     ko: 금액}}
+  - {key: memo,   from: input,               label: {ja: メモ, en: Memo,       ko: 메모}}

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datapulse"
+version = "0.1.0"
+description = "AI data-quality agent: an ML drift model and a Claude triage agent catch data changes before they break dashboards and models."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pillow>=10",
+    "pypdfium2>=4",
+  "typer>=0.9",
+  "pandas>=1.5",
+  "numpy>=1.22",
+  "pyarrow>=12",
+  "pyyaml>=6",
+  "rich>=13",
+  "scikit-learn>=1.2",
+  "anthropic>=1",
+  "openpyxl>=3.1",
+  "pypdf>=4",
+  "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "httpx>=0.24", "mongomock>=4.1", "datapulse[sources]"]
+web = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9", "httpx>=0.24"]
+# Data-source plug-ins: SQL databases (PostgreSQL, MySQL, SQL Server, SQLite...) and MongoDB.
+sources = ["sqlalchemy>=2", "psycopg[binary]>=3.1", "pymysql>=1.1", "pymssql>=2.2", "pymongo>=4"]
+build = ["pyinstaller>=6"]
+
+[project.scripts]
+datapulse = "datapulse.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
